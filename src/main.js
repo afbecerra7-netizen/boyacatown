@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import { MAX_HEIGHT } from "./constants.js";
+import { LAGOON_CENTER, MAX_HEIGHT } from "./constants.js";
 import { setSeed, rand, randInt, noise2 } from "./prng.js";
 import { createGrid } from "./grid.js";
 import {
@@ -76,7 +76,16 @@ scene.add(ocean);
 
 buildEnvironment({ scene, oceanUniforms });
 
-const gridCells = createGrid();
+// Cells whose center falls within this radius of the lagoon are non-buildable.
+// Lake visual radius is ~11.5. Buildings can extend up to ~0.82 toward the
+// lagoon (balcony deck on the +x side), so 13.5 leaves a clean strip of land.
+const LAGOON_BUILDABLE_MARGIN = 13.5;
+
+const gridCells = createGrid().filter((cell) => {
+  const dx = cell.position.x - LAGOON_CENTER.x;
+  const dz = cell.position.z - LAGOON_CENTER.z;
+  return Math.hypot(dx, dz) >= LAGOON_BUILDABLE_MARGIN;
+});
 const gridByKey = new Map(gridCells.map((cell) => [cell.key, cell]));
 const hitMeshes = [];
 
@@ -89,6 +98,11 @@ const clock = new THREE.Clock();
 
 if (!loadStateFromStorage()) {
   seedTown({ pushUndo: false });
+}
+// Drop any saved cells that no longer exist on the grid (e.g. lagoon exclusion
+// changed since they were saved). Keeps the next save clean.
+for (const key of [...state.cells.keys()]) {
+  if (!gridByKey.has(key)) state.cells.delete(key);
 }
 applyTimeOfDay(state.timeOfDay);
 renderTown();

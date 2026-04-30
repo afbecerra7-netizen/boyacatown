@@ -83,9 +83,6 @@ function buildHummingbirds() {
   const wingRight = createWingGeometry(1);
   const plans = [
     { center: [-7.8, 2.7], radius: 1.5, height: 1.8, speed: 2.6, phase: 0.3, scale: 0.46 },
-    { center: [0.8, 7.4], radius: 1.2, height: 2.2, speed: 3.1, phase: 2.4, scale: 0.4 },
-    { center: [9.8, 2.5], radius: 1.6, height: 1.9, speed: 2.7, phase: 4.1, scale: 0.43 },
-    { center: [-12.1, 1.7], radius: 1.1, height: 1.6, speed: 3.4, phase: 5.5, scale: 0.34 },
     { center: [2.2, -1.8], radius: 1.4, height: 2.5, speed: 2.9, phase: 1.6, scale: 0.38 },
   ];
 

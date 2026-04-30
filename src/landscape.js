@@ -7,7 +7,6 @@ import {
   groundMaterial,
   leafMaterial,
   mountainMaterial,
-  pathMaterial,
   stoneMaterial,
   terrainMaterial,
   tilledFieldMaterial,
@@ -72,9 +71,6 @@ export function buildLandscape(landscapeGroup) {
   landscapeGroup.add(terrain);
 
   addLagoonShore(landscapeGroup);
-  addDirtPath(landscapeGroup, [[-11, 0.02, 4.5], [-6, 0.02, 2.4], [-1.5, 0.02, 0.8], [4, 0.02, -1.6], [10, 0.02, -5.2]], 0.16);
-  addDirtPath(landscapeGroup, [[-4, 0.025, 7], [-2, 0.025, 3.5], [0.5, 0.025, 0], [2.3, 0.025, -4.8], [4.2, 0.025, -8.2]], 0.12);
-  addDirtPath(landscapeGroup, [[7, 0.03, 4.2], [4.8, 0.03, 1.2], [2.2, 0.03, -1.3], [-1.2, 0.03, -3.7], [-5.8, 0.03, -4.8]], 0.13);
 
   const fieldPlans = [
     { x: -10, z: -5.5, sx: 3.6, sz: 1.8, ry: 0.25, rows: 5 },
@@ -84,7 +80,11 @@ export function buildLandscape(landscapeGroup) {
     { x: 0.8, z: 7.7, sx: 3.5, sz: 1.7, ry: 0.08, rows: 5 },
     { x: -12.5, z: 1.8, sx: 2.9, sz: 1.5, ry: 0.75, rows: 4 },
   ];
-  fieldPlans.forEach((plan) => addFarmPlot(landscapeGroup, plan));
+  // Drop plans whose center is too close to the lagoon. The plot's footprint
+  // can extend ~2 units past its center, so 14 keeps it clear of water and shore.
+  fieldPlans
+    .filter((plan) => Math.hypot(plan.x - LAGOON_CENTER.x, plan.z - LAGOON_CENTER.z) > 14)
+    .forEach((plan) => addFarmPlot(landscapeGroup, plan));
 
   const mountainPlans = [
     { x: -24, z: -31, h: 4.8, r: 11.5, material: distantMountainMaterial, squash: 0.42 },
@@ -109,7 +109,7 @@ export function buildLandscape(landscapeGroup) {
     const radius = 8 + noise2(i * 3, i) * 21;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius - 3;
-    if (Math.hypot(x - LAGOON_CENTER.x, z - LAGOON_CENTER.z) < 8.5) continue;
+    if (Math.hypot(x - LAGOON_CENTER.x, z - LAGOON_CENTER.z) < 12) continue;
     if (i % 5 === 0) {
       addFiquePlant(landscapeGroup, x, z, 0.9 + noise2(i, i + 8) * 0.5);
     } else {
@@ -123,40 +123,22 @@ export function buildLandscape(landscapeGroup) {
   for (let i = 0; i < 44; i += 1) {
     const x = -17 + noise2(i, i * 9) * 34;
     const z = -10 + noise2(i * 5, i) * 22;
-    if (Math.hypot(x - LAGOON_CENTER.x, z - LAGOON_CENTER.z) < 7.5) continue;
+    if (Math.hypot(x - LAGOON_CENTER.x, z - LAGOON_CENTER.z) < 12) continue;
     addRockCluster(landscapeGroup, x, z, 0.55 + noise2(i, 12) * 0.7);
   }
 }
 
 function addLagoonShore(landscapeGroup) {
-  const shore = new THREE.Mesh(
-    new THREE.TorusGeometry(11.65, 0.18, 8, 128),
-    new THREE.MeshStandardMaterial({ color: "#c4b57a", roughness: 0.94 })
-  );
-  shore.position.set(LAGOON_CENTER.x, -0.045, LAGOON_CENTER.z);
-  shore.rotation.x = -Math.PI / 2;
-  shore.scale.set(1.08, 0.76, 1);
-  shore.receiveShadow = true;
-  landscapeGroup.add(shore);
-
   for (let i = 0; i < 18; i += 1) {
     const angle = (i / 18) * Math.PI * 2 + noise2(i, 20) * 0.2;
-    const radius = 8.3 + noise2(i, 21) * 3.1;
+    const radius = 12 + noise2(i, 21) * 2;
     addRockCluster(
       landscapeGroup,
       LAGOON_CENTER.x + Math.cos(angle) * radius,
-      LAGOON_CENTER.z + Math.sin(angle) * radius * 0.74,
+      LAGOON_CENTER.z + Math.sin(angle) * radius,
       0.45 + noise2(i, 22) * 0.55
     );
   }
-}
-
-function addDirtPath(landscapeGroup, points, radius) {
-  const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-  const geometry = new THREE.TubeGeometry(curve, 36, radius, 8, false);
-  const path = new THREE.Mesh(geometry, pathMaterial);
-  path.receiveShadow = true;
-  landscapeGroup.add(path);
 }
 
 function addFarmPlot(landscapeGroup, plan) {
