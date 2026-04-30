@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procedural Town Toy</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./src/styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="scene" aria-label="Procedural town scene"></canvas>
+
+      <section class="hud hud-top" aria-label="Town controls">
+        <div class="tool-group" role="toolbar" aria-label="Build tools">
+          <button class="icon-button active" id="build-tool" type="button" title="Build" aria-label="Build">+</button>
+          <button class="icon-button" id="erase-tool" type="button" title="Erase" aria-label="Erase">-</button>
+          <button class="icon-button" id="undo-tool" type="button" title="Undo" aria-label="Undo">↶</button>
+          <button class="icon-button" id="clear-tool" type="button" title="Clear" aria-label="Clear">×</button>
+        </div>
+
+        <div class="tool-group palette" role="radiogroup" aria-label="Color palette">
+          <button class="swatch active" type="button" data-color="#b56f45" style="--swatch:#b56f45" title="Adobe" aria-label="Adobe"></button>
+          <button class="swatch" type="button" data-color="#e5d8bd" style="--swatch:#e5d8bd" title="Cal" aria-label="Cal"></button>
+          <button class="swatch" type="button" data-color="#c99a55" style="--swatch:#c99a55" title="Ocre" aria-label="Ocre"></button>
+          <button class="swatch" type="button" data-color="#8f5638" style="--swatch:#8f5638" title="Tapia" aria-label="Tapia"></button>
+          <button class="swatch" type="button" data-color="#d0b27a" style="--swatch:#d0b27a" title="Bahareque" aria-label="Bahareque"></button>
+        </div>
+
+        <div class="tool-group">
+          <button class="icon-button" id="save-tool" type="button" title="Save" aria-label="Save">▣</button>
+          <button class="icon-button" id="shuffle-tool" type="button" title="Shuffle" aria-label="Shuffle">⟳</button>
+        </div>
+
+        <div class="tool-group time-tools" role="radiogroup" aria-label="Time of day">
+          <button class="icon-button time-button active" type="button" data-time="day" title="Day" aria-label="Day">☀</button>
+          <button class="icon-button time-button" type="button" data-time="dusk" title="Dusk" aria-label="Dusk">◐</button>
+          <button class="icon-button time-button" type="button" data-time="night" title="Night" aria-label="Night">☾</button>
+        </div>
+      </section>
+
+      <section class="hud hud-bottom" aria-label="Town status">
+        <span id="status">0 blocks</span>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
